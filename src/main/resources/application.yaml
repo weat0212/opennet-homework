@@ -1,0 +1,74 @@
+spring:
+  application:
+    name: demo
+  server:
+    port: 8080
+
+  # define mysql properties here
+  datasource:
+    url: jdbc:mysql://localhost:3306/taskdb?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    username: taskuser
+    password: taskpass
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQL8Dialect
+
+  # define redis properties here
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: 6379
+      timeout: 10000
+      database: 0
+      jedis:
+        pool:
+          max-active: 8
+          max-wait: -1ms
+          max-idle: 8
+          min-idle: 0
+
+# define rocketmq properties here
+rocketmq:
+  name-server: localhost:9876
+  enable-message-trace: true
+  producer:
+    group: ${spring.application.name}-producer-group
+    send-message-timeout: 10000  # Increased to 10 seconds
+    retry-times-when-send-failed: 3
+    retry-next-server: true
+    max-message-size: 4194304
+    compress-message-body-threshold: 4096
+    retry-another-broker-when-not-store-ok: true
+  consumer:
+    points-add:
+      group: ${spring.application.name}-points-add-consumer
+      topic: user-points-topic
+      tag: points-add
+    points-delete:
+      group: ${spring.application.name}-points-delete-consumer
+      topic: user-points-topic
+      tag: points-delete
+    points-update:
+      group: ${spring.application.name}-points-update-consumer
+      topic: user-points-topic
+      tag: points-update
+
+# Cache Configuration
+cache:
+  user-points:
+    ttl: 3600  # 1 hour in seconds
+
+# Logging Configuration
+logging:
+  level:
+    root: INFO
+    com.example.demo: DEBUG
+    org.springframework.cache: DEBUG
+    com.example.demo.filter.RequestLoggingFilter: INFO
